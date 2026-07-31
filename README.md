@@ -1,4 +1,4 @@
-# MedLog CRM
+# Campamento Fe y Esperanza CRM
 
 Base modular para la gestión de logística médica, construida con PHP, MySQL, HTML, CSS y JavaScript.
 
