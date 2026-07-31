@@ -1,0 +1,5 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php'; require_role('Administrador'); $page_title = 'Nuevo usuario'; require __DIR__ . '/../includes/header.php'; require __DIR__ . '/../includes/sidebar.php';
+?>
+<main class="content"><header class="page-header"><h1>Nuevo usuario</h1></header><section class="card form-card"><form method="post" action="<?= e(url('usuarios/guardar.php')) ?>" class="form"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><label>Nombre completo<input name="nombre" required maxlength="150"></label><label>Usuario<input name="usuario" required maxlength="50" pattern="[A-Za-z0-9._-]+"></label><label>Contraseña<input name="password" type="password" required minlength="8"></label><label>Rol<select name="rol"><option>Logistica</option><option>Administrador</option></select></label><div><button type="submit">Guardar usuario</button> <a href="<?= e(url('usuarios/listar.php')) ?>">Cancelar</a></div></form></section></main>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

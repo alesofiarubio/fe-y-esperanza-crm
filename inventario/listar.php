@@ -1,0 +1,9 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php'; require_login(); require_once __DIR__ . '/../config/database.php';
+$page_title = 'Inventario';
+$movements = db()->query("SELECT m.id, m.tipo, m.cantidad, m.stock_anterior, m.stock_nuevo, m.observaciones, m.creado_en, med.nombre AS medicamento, med.presentacion, u.nombre AS usuario FROM movimientos_inventario m INNER JOIN medicamentos med ON med.id = m.medicamento_id INNER JOIN usuarios u ON u.id = m.usuario_id ORDER BY m.creado_en DESC, m.id DESC LIMIT 100")->fetchAll();
+require __DIR__ . '/../includes/header.php'; require __DIR__ . '/../includes/sidebar.php';
+?>
+<main class="content"><header class="page-header"><div><h1>Inventario</h1><p class="eyebrow">Últimos 100 movimientos registrados</p></div><a class="button" href="<?= e(url('inventario/nuevo.php')) ?>">Registrar movimiento</a></header><?php display_flash(); ?>
+<section class="card table-wrap"><table><thead><tr><th>Fecha</th><th>Medicamento</th><th>Tipo</th><th>Cantidad</th><th>Stock</th><th>Registrado por</th><th>Observación</th></tr></thead><tbody><?php if (!$movements): ?><tr><td colspan="7" class="empty">Aún no hay movimientos de inventario.</td></tr><?php endif; ?><?php foreach ($movements as $movement): ?><tr><td><?= e(date('d/m/Y H:i', strtotime($movement['creado_en']))) ?></td><td><strong><?= e($movement['medicamento']) ?></strong><small class="cell-detail"><?= e($movement['presentacion']) ?></small></td><td><span class="movement <?= strtolower($movement['tipo']) ?>"><?= e($movement['tipo']) ?></span></td><td><?= $movement['cantidad'] > 0 ? '+' : '' ?><?= (int)$movement['cantidad'] ?></td><td><?= (int)$movement['stock_anterior'] ?> → <strong><?= (int)$movement['stock_nuevo'] ?></strong></td><td><?= e($movement['usuario']) ?></td><td><?= e($movement['observaciones'] ?: '—') ?></td></tr><?php endforeach; ?></tbody></table></section></main>
+<?php require __DIR__ . '/../includes/footer.php'; ?>

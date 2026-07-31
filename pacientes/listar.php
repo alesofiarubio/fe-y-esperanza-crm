@@ -1,0 +1,12 @@
+<?php
+require_once __DIR__ . '/../includes/auth.php'; require_login(); require_once __DIR__ . '/../config/database.php';
+$page_title = 'Pacientes'; $search = trim($_GET['q'] ?? '');
+$sql = 'SELECT id, documento, nombres, apellidos, telefono, estado FROM pacientes'; $params = [];
+if ($search !== '') { $sql .= ' WHERE documento LIKE ? OR nombres LIKE ? OR apellidos LIKE ?'; $term = '%' . $search . '%'; $params = [$term, $term, $term]; }
+$sql .= ' ORDER BY apellidos, nombres'; $stmt = db()->prepare($sql); $stmt->execute($params); $patients = $stmt->fetchAll();
+require __DIR__ . '/../includes/header.php'; require __DIR__ . '/../includes/sidebar.php';
+?>
+<main class="content"><header class="page-header"><h1>Pacientes</h1><a class="button" href="<?= e(url('pacientes/nuevo.php')) ?>">Nuevo paciente</a></header><?php display_flash(); ?>
+<section class="card"><form method="get" class="search-form"><input name="q" value="<?= e($search) ?>" placeholder="Buscar por documento o nombre"><button type="submit">Buscar</button><?php if ($search !== ''): ?><a href="<?= e(url('pacientes/listar.php')) ?>">Limpiar</a><?php endif; ?></form></section>
+<section class="card table-wrap"><table><thead><tr><th>Documento</th><th>Paciente</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr></thead><tbody><?php if (!$patients): ?><tr><td colspan="5" class="empty">No hay pacientes registrados.</td></tr><?php endif; ?><?php foreach ($patients as $patient): ?><tr><td><?= e($patient['documento']) ?></td><td><?= e($patient['apellidos'] . ', ' . $patient['nombres']) ?></td><td><?= e($patient['telefono'] ?: '—') ?></td><td><span class="badge <?= $patient['estado'] ? 'active' : 'inactive' ?>"><?= $patient['estado'] ? 'Activo' : 'Inactivo' ?></span></td><td class="actions"><a href="<?= e(url('pacientes/editar.php?id=' . $patient['id'])) ?>">Editar</a><form method="post" action="<?= e(url('pacientes/cambiar_estado.php')) ?>"><input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>"><input type="hidden" name="id" value="<?= (int)$patient['id'] ?>"><input type="hidden" name="estado" value="<?= $patient['estado'] ? '0' : '1' ?>"><button class="link-button <?= $patient['estado'] ? 'danger' : '' ?>" type="submit"><?= $patient['estado'] ? 'Desactivar' : 'Activar' ?></button></form></td></tr><?php endforeach; ?></tbody></table></section></main>
+<?php require __DIR__ . '/../includes/footer.php'; ?>
